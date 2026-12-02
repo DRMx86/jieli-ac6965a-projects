@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="676" viewBox="0 0 920 676" role="img" aria-labelledby="t d">
+<title id="t">ESP32 to AC6965A links</title>
+<desc id="d">Three ways to link an ESP32 to the AC6965A: one wire from pin 16 (serial TX) to ESP32 GPIO16 plus ground, a wireless Bluetooth Classic serial link, and four open-drain wires from ESP32 GPIO25, 26, 27 and 32 to pins 5, 6, 15 and 14 plus ground.</desc>
+<rect width="920" height="676" fill="#ffffff"/>
+<text x="460.0" y="34" font-size="22" font-weight="700" text-anchor="middle" fill="#1f2933" font-family="Helvetica, Arial, sans-serif">ESP32 to AC6965A links</text>
+<text x="460.0" y="56" font-size="13" font-weight="400" text-anchor="middle" fill="#52606d" font-family="Helvetica, Arial, sans-serif">3.3 V logic on both sides. Connect the grounds. Never connect 5 V to a signal pin.</text>
+<text x="40" y="92" font-size="15" font-weight="700" text-anchor="start" fill="#1f2933" font-family="Helvetica, Arial, sans-serif">Option A: listen to the AC6965A's serial output</text>
+<text x="40" y="111" font-size="12" font-weight="400" text-anchor="start" fill="#52606d" font-family="Helvetica, Arial, sans-serif">One way only, JieLi to ESP32. The core has no hardware serial receive pin.</text>
+<rect x="40" y="124" width="250" height="126" rx="10" fill="#243b53"/><text x="165.0" y="150" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">ESP32</text><text x="165.0" y="168" font-size="12" font-weight="400" text-anchor="middle" fill="#bcccdc" font-family="Helvetica, Arial, sans-serif">classic dev board</text>
+<rect x="630" y="124" width="250" height="126" rx="10" fill="#243b53"/><text x="755.0" y="150" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">AC6965A</text><text x="755.0" y="168" font-size="12" font-weight="400" text-anchor="middle" fill="#bcccdc" font-family="Helvetica, Arial, sans-serif">serial TX is on PB5</text>
+<line x1="290" y1="184" x2="630" y2="184" stroke="#1e6fd9" stroke-width="2.6" stroke-linecap="round"/>
+<text x="280" y="188.5" font-size="13" font-weight="600" text-anchor="end" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">GPIO16 (RX2)</text>
+<text x="640" y="188.5" font-size="13" font-weight="600" text-anchor="start" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">pin 16  PB5 (TX)</text>
+<path d="M 468.0 178 L 456.0 184 L 468.0 190" fill="none" stroke="#1e6fd9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="460.0" y="174" font-size="12" font-weight="400" text-anchor="middle" fill="#52606d" font-family="Helvetica, Arial, sans-serif">115200 baud</text>
+<line x1="290" y1="224" x2="630" y2="224" stroke="#334e68" stroke-width="2.6" stroke-linecap="round"/>
+<text x="280" y="228.5" font-size="13" font-weight="600" text-anchor="end" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">GND</text>
+<text x="640" y="228.5" font-size="13" font-weight="600" text-anchor="start" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">pin 20  VSSIO</text>
+<text x="40" y="268" font-size="12" font-weight="400" text-anchor="start" fill="#52606d" font-family="Helvetica, Arial, sans-serif">ESP32 side: Serial2.begin(115200, SERIAL_8N1, 16, -1). Keep PB5 from being pulled low at power-up if a bootloader pin is set to it.</text>
+<text x="40" y="306" font-size="15" font-weight="700" text-anchor="start" fill="#1f2933" font-family="Helvetica, Arial, sans-serif">Option B: no wires, Bluetooth Classic serial</text>
+<text x="40" y="325" font-size="12" font-weight="400" text-anchor="start" fill="#52606d" font-family="Helvetica, Arial, sans-serif">Two-way text. Flash bt-serial-bridge on the AC6965A and esp32-link/spp-client on a classic ESP32 (S2, S3, C3 and C6 have no Bluetooth Classic).</text>
+<text x="40" y="372" font-size="15" font-weight="700" text-anchor="start" fill="#1f2933" font-family="Helvetica, Arial, sans-serif">Option C: the ESP32 presses the buttons for bt-speaker</text>
+<text x="40" y="391" font-size="12" font-weight="400" text-anchor="start" fill="#52606d" font-family="Helvetica, Arial, sans-serif">ESP32 pins are open-drain: they pull the line to GND like a button, or let go. They never drive 3.3 V into the AC6965A.</text>
+<rect x="40" y="404" width="250" height="226" rx="10" fill="#243b53"/><text x="165.0" y="430" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">ESP32</text><text x="165.0" y="448" font-size="12" font-weight="400" text-anchor="middle" fill="#bcccdc" font-family="Helvetica, Arial, sans-serif">classic dev board</text>
+<rect x="630" y="404" width="250" height="226" rx="10" fill="#243b53"/><text x="755.0" y="430" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">AC6965A</text><text x="755.0" y="448" font-size="12" font-weight="400" text-anchor="middle" fill="#bcccdc" font-family="Helvetica, Arial, sans-serif">bt-speaker sketch</text>
+<line x1="290" y1="462" x2="630" y2="462" stroke="#1e6fd9" stroke-width="2.6" stroke-linecap="round"/>
+<text x="280" y="466.5" font-size="13" font-weight="600" text-anchor="end" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">GPIO25</text>
+<text x="640" y="466.5" font-size="13" font-weight="600" text-anchor="start" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">pin 5  PA4</text>
+<path d="M 452.0 456 L 464.0 462 L 452.0 468" fill="none" stroke="#1e6fd9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="460.0" y="452" font-size="12" font-weight="400" text-anchor="middle" fill="#52606d" font-family="Helvetica, Arial, sans-serif">play / pause</text>
+<line x1="290" y1="496" x2="630" y2="496" stroke="#1e6fd9" stroke-width="2.6" stroke-linecap="round"/>
+<text x="280" y="500.5" font-size="13" font-weight="600" text-anchor="end" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">GPIO26</text>
+<text x="640" y="500.5" font-size="13" font-weight="600" text-anchor="start" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">pin 6  PA3</text>
+<path d="M 452.0 490 L 464.0 496 L 452.0 502" fill="none" stroke="#1e6fd9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="460.0" y="486" font-size="12" font-weight="400" text-anchor="middle" fill="#52606d" font-family="Helvetica, Arial, sans-serif">next track</text>
+<line x1="290" y1="530" x2="630" y2="530" stroke="#1e6fd9" stroke-width="2.6" stroke-linecap="round"/>
+<text x="280" y="534.5" font-size="13" font-weight="600" text-anchor="end" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">GPIO27</text>
+<text x="640" y="534.5" font-size="13" font-weight="600" text-anchor="start" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">pin 15  PB4</text>
+<path d="M 452.0 524 L 464.0 530 L 452.0 536" fill="none" stroke="#1e6fd9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="460.0" y="520" font-size="12" font-weight="400" text-anchor="middle" fill="#52606d" font-family="Helvetica, Arial, sans-serif">volume up</text>
+<line x1="290" y1="564" x2="630" y2="564" stroke="#1e6fd9" stroke-width="2.6" stroke-linecap="round"/>
+<text x="280" y="568.5" font-size="13" font-weight="600" text-anchor="end" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">GPIO32</text>
+<text x="640" y="568.5" font-size="13" font-weight="600" text-anchor="start" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">pin 14  PB6</text>
+<path d="M 452.0 558 L 464.0 564 L 452.0 570" fill="none" stroke="#1e6fd9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="460.0" y="554" font-size="12" font-weight="400" text-anchor="middle" fill="#52606d" font-family="Helvetica, Arial, sans-serif">volume down</text>
+<line x1="290" y1="600" x2="630" y2="600" stroke="#334e68" stroke-width="2.6" stroke-linecap="round"/>
+<text x="280" y="604.5" font-size="13" font-weight="600" text-anchor="end" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">GND</text>
+<text x="640" y="604.5" font-size="13" font-weight="600" text-anchor="start" fill="#ffffff" font-family="Helvetica, Arial, sans-serif">pin 20  VSSIO</text>
+<text x="40" y="656" font-size="12" font-weight="400" text-anchor="start" fill="#52606d" font-family="Helvetica, Arial, sans-serif">Power the AC6965A from its own supply (VBAT, pin 17). VDDIO (pin 18) is an output of the chip: do not drive it from the ESP32.</text>
+</svg>

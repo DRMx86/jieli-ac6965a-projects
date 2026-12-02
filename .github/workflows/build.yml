@@ -1,0 +1,109 @@
+name: Build firmware
+
+# Builds every sketch with arduino-cli. The JieLi core, its Clang toolchain and its SDK are
+# NOT stored in this repository: arduino-cli downloads a pinned core version from the
+# Boards Manager index (checksums are verified), the same way the Arduino IDE does.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ARDUINO_CLI_VERSION: "1.1.1"
+  JIELI_CORE_VERSION: "3.1.0"
+  JIELI_INDEX_URL: https://arduboard.nyaahibi.web.id/jieli/package_jieli_index.json
+  ESP32_CORE_VERSION: "3.0.7"
+  ESP32_INDEX_URL: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+jobs:
+  jieli:
+    name: JieLi AC6965A / ${{ matrix.sketch }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sketch:
+          - blink-cdc
+          - bt-speaker
+          - usb-dac
+          - dac-tone-generator
+          - fm-radio
+          - usb-media-pad
+          - ble-media-remote
+          - bt-serial-bridge
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh \
+            | BINDIR="$HOME/.local/bin" sh -s "$ARDUINO_CLI_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache the JieLi core, toolchain and SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15/packages
+            ~/.arduino15/staging
+          key: jieli-core-${{ env.JIELI_CORE_VERSION }}-r1
+
+      - name: Install the JieLi core
+        run: |
+          arduino-cli core update-index --additional-urls "$JIELI_INDEX_URL"
+          arduino-cli core install "jieli:br25@${JIELI_CORE_VERSION}" --additional-urls "$JIELI_INDEX_URL"
+          arduino-cli core list
+          arduino-cli board listall jieli
+
+      - name: Compile
+        run: |
+          arduino-cli compile \
+            --fqbn jieli:br25:ac6965a \
+            --warnings none \
+            --output-dir "out/${{ matrix.sketch }}" \
+            "${{ matrix.sketch }}"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.sketch }}
+          path: out/${{ matrix.sketch }}
+          if-no-files-found: error
+
+  # The ESP32 sketches were never compiled when they were written, so this job is allowed to
+  # fail without turning the whole workflow red. Remove "continue-on-error" once it passes.
+  esp32:
+    name: ESP32 / ${{ matrix.sketch }}
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        sketch:
+          - esp32-link/spp-client
+          - esp32-link/gpio-buttons
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh \
+            | BINDIR="$HOME/.local/bin" sh -s "$ARDUINO_CLI_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install the ESP32 core
+        run: |
+          arduino-cli core update-index --additional-urls "$ESP32_INDEX_URL"
+          arduino-cli core install "esp32:esp32@${ESP32_CORE_VERSION}" --additional-urls "$ESP32_INDEX_URL"
+
+      - name: Compile
+        run: |
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32 \
+            --warnings none \
+            "${{ matrix.sketch }}"

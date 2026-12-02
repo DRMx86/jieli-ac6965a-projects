@@ -1,5 +1,7 @@
 # JieLi AC6965A Projects
 
+[![Build firmware](https://github.com/DRMx86/jieli-ac6965a-projects/actions/workflows/build.yml/badge.svg)](https://github.com/DRMx86/jieli-ac6965a-projects/actions/workflows/build.yml)
+
 Starter projects for the JieLi AC6965A (BR25 family, 512KB Bluetooth audio SoC) using the
 unofficial community Arduino core by NyaaHibi. Written against core v3.1.0, the newest on the site.
 
@@ -32,16 +34,39 @@ unofficial community Arduino core by NyaaHibi. Written against core v3.1.0, the 
 The core also has USB host keyboard support (`JieLiUSBHost`, with a wired-to-BLE keyboard bridge
 example), gamepad and raw HID modes, and I2C and SPI examples. They aren't wrapped as projects here.
 
+## Building with GitHub Actions
+
+[`.github/workflows/build.yml`](.github/workflows/build.yml) builds every sketch on each push and
+pull request, and uploads each firmware image as an artifact (`firmware-<sketch>`).
+
+The JieLi core, its Clang toolchain and its SDK are **not** stored in this repository. `arduino-cli`
+installs the pinned core version (`JIELI_CORE_VERSION` in the workflow) from the Boards Manager
+index, the same way the Arduino IDE does, and checks the downloads against the index checksums. The
+libraries the sketches include (`JieLiBT`, `JieLiFM`, `JieLiDAC` and so on) are part of that core,
+so there is nothing extra to copy in. To build a different core version, change that one variable.
+
+To build locally:
+
+```bash
+arduino-cli core install jieli:br25@3.1.0 \
+  --additional-urls https://arduboard.nyaahibi.web.id/jieli/package_jieli_index.json
+arduino-cli compile --fqbn jieli:br25:ac6965a fm-radio
+```
+
 ## Status of the code
 
 Every JieLi sketch was written from the core's own headers and examples and **syntax-checked on a
 PC with `g++ -fsyntax-only` against the real core headers** (and against each older core version to
 find the minimum). That catches wrong method names and argument types. It does **not** compile or
 link for the chip, and nothing has been run on hardware. The two ESP32 sketches were not compiled
-at all. Please report anything that fails with the real toolchain.
+at all, and the GitHub Actions workflow had not been run when it was written. Please report anything
+that fails with the real toolchain.
 
 ## Docs
 
+- [Wiring diagram](docs/wiring.md): the pins each project uses, and the ESP32 links.
+- [Flashing guide](docs/flashing.md): first flash vs later flashes, Linux permissions, menu settings,
+  `arduino-cli upload`, and what the upload errors mean.
 - [Core notes](docs/core-notes.md): Tools menus, bootloader pin options, pin names, `Serial`
   behaviour and toolchain limits.
 - [Core release notes (v3.0.0 to v3.1.0)](docs/core-versions.md)

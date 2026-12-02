@@ -1,19 +1,10 @@
 # USB DAC
 
-USB sound card on the JieLi AC6965A using the core's `JieLiUSB` library (UAC1 composite).
+A USB sound card (USB Audio Class 1.0, 16-bit, 48 kHz) using the core's `JieLiUSB` class. The
+computer sees "AC6965A USB DAC"; audio comes out of DACL / DACR (pins 11 and 12). USB serial stays
+active at the same time.
 
-## Status
+- LED on PC5: solid = USB connected, blinking = not connected.
+- Serial commands (115200 baud): `+` / `-` volume, `e` next EQ preset, `?` status.
 
-Skeleton only. The library API wasn't available when this was set up. Start from
-**File > Examples > USB** in the Arduino IDE, then port it into `usb-dac.ino`.
-
-## Planned features
-
-- Appears as a USB audio output on Windows, Linux and macOS
-- Host volume control
-- Serial status output
-
-## Hardware
-
-- AC6965A board
-- Amplifier plus speaker, or headphones, on the audio output
+Needs core v3.0.2 or newer. Syntax-checked against the core headers; not run on hardware.

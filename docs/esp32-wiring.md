@@ -1,24 +1,56 @@
-# ESP32 to AC6965A serial wiring
+# ESP32 to AC6965A wiring
 
-Three wires, 3.3 V logic on both sides (the AC6965A's VDDIO is 3.3 V), so no level shifter is
-needed.
+Read this before wiring anything. An earlier version of this page showed a two-way UART on
+PB6/PB7. That doesn't work with this core, and it has been replaced.
 
-| ESP32 | AC6965A | Direction |
+## What the core actually provides (checked in core v3.1.0)
+
+- `Serial` receives only over USB CDC (USBDP/USBDM). `Serial.begin(baud, txPin)` also starts a
+  transmit-only UART0 on `txPin`, default **PB5 (pin 16)**. The receive pin is set to none
+  (`PIN_SERIAL_RX` is -1). Everything printed with `Serial.print` goes out of both the UART TX pin
+  and USB CDC.
+- There is no `Serial1` and no hardware UART receive.
+
+So an ESP32 can hear the AC6965A on one wire, but can't talk back over a serial wire.
+
+## Option A: listen to the AC6965A's serial output (one wire plus ground)
+
+| AC6965A | ESP32 | Direction |
 |---|---|---|
-| GPIO17 (TX) | pin 13, PB7 (UART1 RX, option A) | ESP32 to JieLi |
-| GPIO16 (RX) | pin 14, PB6 (UART1 TX, option A) | JieLi to ESP32 |
-| GND | pin 20, VSSIO | common ground |
+| pin 16, PB5 (UART TX, 115200 by default) | GPIO16 (UART2 RX) | JieLi to ESP32 |
+| pin 20, VSSIO (GND) | GND | common ground |
 
-GPIO16 and GPIO17 are the usual second serial port on the classic ESP32; any free pair works.
-An alternative on the JieLi side is PC4 (pin 2) for TX and PC5 (pin 1) for RX on UART2.
+Both sides are 3.3 V logic. On the ESP32 use `Serial2.begin(115200, SERIAL_8N1, 16, -1)`.
 
-## Cautions
+Caution: PB5 is also the 1-wire bootloader input. Don't hold it low during power-up unless you
+want the chip to enter the UBOOT bootloader. An idle ESP32 RX input is fine.
 
-- Don't use USBDM and USBDP (pins 3 and 4). They can act as UART1 pins, but the core uses them
-  for USB upload and CDC serial.
+## Option B: wireless two-way link with Bluetooth Classic serial
+
+Flash [`bt-serial-bridge`](../bt-serial-bridge) on the AC6965A and
+[`esp32-link/spp-client`](../esp32-link/spp-client) on a classic ESP32. No wires except power.
+ESP32-S2, S3, C3 and C6 don't support Bluetooth Classic.
+
+## Option C: ESP32 pretends to press buttons (four wires plus ground)
+
+The speaker, FM and media sketches read buttons with `INPUT_PULLUP`. An ESP32 pin driven open-drain
+can pull those pins low like a button. See [`esp32-link/gpio-buttons`](../esp32-link/gpio-buttons).
+
+| ESP32 | AC6965A | Use in bt-speaker |
+|---|---|---|
+| GPIO25 | pin 5, PA4 | play / pause |
+| GPIO26 | pin 6, PA3 | next track |
+| GPIO27 | pin 15, PB4 | volume up |
+| GPIO32 | pin 14, PB6 | volume down |
+| GND | pin 20, VSSIO | ground |
+
+## Power and other cautions
+
 - Power the AC6965A through VBAT (2.2-5.5 V) or LDO_IN (4.5-5.5 V). VDDIO (pin 18) is the chip's
   own 3.3 V rail, so don't drive it from the ESP32. See [pinout](pinout.md).
-- Unconfirmed: whether the Arduino core exposes a hardware UART on PB6/PB7. Its `Serial` is USB
-  CDC. Check the core's examples for a `Serial1` or a pin-mapping option before wiring.
+- Don't use USBDM and USBDP (pins 3 and 4) for anything else: the core uses them for upload and
+  USB serial.
 - The datasheet lists no I2S pins, so digital audio can't be streamed from the ESP32 into this
-  chip. Use serial control (for example FM tune commands) or analog audio.
+  chip. Use control links (above) or analog audio.
+- The core's I2C and SPI examples are bit-banged masters. The AC6965A can't be an I2C slave with
+  this core.

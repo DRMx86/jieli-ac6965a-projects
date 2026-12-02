@@ -1,8 +1,8 @@
 # Blink + CDC serial
 
-Basic GPIO blink with a two-way USB serial demo. Send a number in the Serial Monitor to set
-the blink interval in milliseconds, or `r` to reset to 500 ms.
+Blinks the LED on PC5 (pin 1, `LED_BUILTIN`) and takes commands over USB serial. Open the Serial
+Monitor at 115200 baud with "Newline" line endings, then send a number of milliseconds to change
+the blink interval, `r` to reset it to 500 ms, or `?` to print it.
 
-If your board doesn't define `LED_BUILTIN`, edit the `#define` at the top of `blink-cdc.ino`
-to the GPIO your LED uses. Two-way CDC (`Serial.available`, `read`, `parseInt`) needs core
-3.0.2 or newer.
+Needs core v3.0.2 or newer (two-way USB serial). Syntax-checked against the core headers; not run
+on hardware.

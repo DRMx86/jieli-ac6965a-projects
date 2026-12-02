@@ -58,5 +58,9 @@ The datasheet lists PC3, PA0 and PB5 without their own pin numbers. The shared-p
 above (3, 7 and 16) match the note on the site's pinout chart. The datasheet has a few apparent
 typos (for example PA3's ADC channel), so confirm against your board before relying on them.
 
+The Arduino core's `pins_arduino.h` labels pins 8 to 10 differently (VSSIO, VCOMO, DACVDD). The
+datasheet table above is the one to trust. The core's Arduino names for the GPIO pins are in
+[core notes](core-notes.md).
+
 Peripherals listed: two SPI interfaces, one hardware I2C, three UARTs (UART0 to UART2, with DMA on
 UART0 and UART1) and six timers.

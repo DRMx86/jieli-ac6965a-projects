@@ -1,87 +1,148 @@
-// FM radio for JieLi AC6965A (BR25 core 3.0.3+), controlled over USB serial.
+// FM radio for the JieLi AC6965A (BR25 core 3.0.3+), controlled over USB serial.
 //
-// UNTESTED: method names below are inferred from the core's 3.0.3 changelog
-// (scanAll, setFrequency, nextStation, isScanning, getStation, setSensitivity,
-// setStereo). Compare with File > Examples > FM > FM_Radio and adjust.
+// Antenna: about 70 cm of wire on pin 21 (FMIP) through a 100 pF to 1 nF capacitor.
+// Audio comes out of DACL / DACR (pins 11 and 12).
 //
-// Commands over serial:
-//   f <MHz>   tune to a frequency, e.g. "f 101.1"
-//   n         next station
-//   s         scan all stations
-//   v <0-3>   sensitivity
-//   t <0-128> stereo setting
-//   ?         show status
+// Serial Monitor, 115200 baud, "Newline" line endings:
+//   f 101.2   tune to a frequency (76.0 to 108.0 MHz)
+//   n / p     next / previous saved station
+//   u / d     step the frequency up / down by 0.1 MHz
+//   s         scan all stations        x   stop scan
+//   + / -     volume up / down         m   mute toggle
+//   g 0..3    sensitivity (0 strict, 3 maximum)
+//   t 0..128  stereo strength (0 = mono)
+//   ?         status
 
 #include <JieLiFM.h>
 
-void printHelp() {
-  Serial.println("Commands: f <MHz> | n | s | v <0-3> | t <0-128> | ?");
+JieLiFM Radio(STEREO);
+
+char lineBuf[32];
+bool wasScanning = false;
+uint32_t scanStartMs = 0;
+
+void printStatus() {
+  uint16_t raw = Radio.getFreqRaw();
+  Serial.print("[FM] ");
+  Serial.print(raw / 100);
+  Serial.print('.');
+  Serial.print((raw % 100) / 10);
+  Serial.print(" MHz | station #");
+  Serial.print(Radio.getStation());
+  Serial.print(" | volume ");
+  Serial.print(Radio.getVolume());
+  Serial.print(" | RSSI ");
+  Serial.print(Radio.getRSSI());
+  Serial.print(" dBm | CNR ");
+  Serial.print(Radio.getCNR());
+  Serial.println(" dB");
+}
+
+void startScan() {
+  if (Radio.isScanning()) {
+    Serial.println("[FM] Already scanning, send 'x' to stop.");
+    return;
+  }
+  Serial.println("[FM] Scanning 76.0 to 108.0 MHz...");
+  scanStartMs = millis();
+  Radio.scanAll();
+  // The scan is queued to another task, so wait briefly for it to start.
+  for (int i = 0; i < 20 && !Radio.isScanning(); i++) delay(5);
+  wasScanning = true;
+}
+
+void handleLine(char *line) {
+  char cmd = line[0];
+  const char *arg = line + 1;
+
+  if (cmd == 'f') {
+    float mhz = atof(arg);
+    if (mhz >= 76.0f && mhz <= 108.0f) {
+      Radio.setFrequency(mhz);
+      delay(80);
+      printStatus();
+    } else {
+      Serial.println("[FM] Use f 76.0 to f 108.0");
+    }
+  } else if (cmd == 'n') {
+    Radio.nextStation();
+    delay(60);
+    printStatus();
+  } else if (cmd == 'p') {
+    Radio.prevStation();
+    delay(60);
+    printStatus();
+  } else if (cmd == 'u') {
+    Radio.nextFreq();
+    delay(60);
+    printStatus();
+  } else if (cmd == 'd') {
+    Radio.prevFreq();
+    delay(60);
+    printStatus();
+  } else if (cmd == 's') {
+    startScan();
+  } else if (cmd == 'x') {
+    Radio.stopScan();
+    wasScanning = false;
+    delay(60);
+    Serial.println("[FM] Scan stopped.");
+    printStatus();
+  } else if (cmd == '+') {
+    Radio.volumeUp();
+    delay(40);
+    printStatus();
+  } else if (cmd == '-') {
+    Radio.volumeDown();
+    delay(40);
+    printStatus();
+  } else if (cmd == 'm') {
+    Radio.playPause();
+    Serial.println("[FM] Mute toggled");
+  } else if (cmd == 'g') {
+    int level = constrain(atoi(arg), 0, 3);
+    Radio.setSensitivity((uint8_t)level);
+    Serial.print("[FM] Sensitivity ");
+    Serial.println(level);
+  } else if (cmd == 't') {
+    int level = constrain(atoi(arg), 0, 128);
+    Radio.setStereo((uint8_t)level);
+    Serial.print("[FM] Stereo ");
+    Serial.println(level);
+  } else if (cmd == '?') {
+    printStatus();
+  }
 }
 
 void setup() {
   Serial.begin(115200);
-  Radio.begin();  // may differ in the real library, check the FM_Radio example
-  Serial.println("JieLi FM radio ready (87.5-108.0 MHz)");
-  printHelp();
+  Serial.setTimeout(50);
+
+  Radio.begin(101.2f, 20);   // start frequency in MHz, volume 0..30
+  Radio.setSensitivity(2);   // 0 strict, 1 normal, 2 high, 3 maximum
+  Radio.setStereo(0);        // 0 = mono (clearest on weak signals), 1..128 = stereo
+
+  Serial.println("JieLi AC6965A FM radio ready. Send '?' for status.");
 }
 
 void loop() {
-  if (Radio.isScanning()) {
-    // Scan runs in the background; avoid blocking work while it progresses.
-    delay(50);
-    return;
+  if (Serial.available()) {
+    size_t n = Serial.readBytesUntil('\n', lineBuf, sizeof(lineBuf) - 1);
+    while (n > 0 && (lineBuf[n - 1] == '\r' || lineBuf[n - 1] == ' ')) n--;
+    lineBuf[n] = '\0';
+    if (n > 0) handleLine(lineBuf);
   }
 
-  if (!Serial.available()) return;
-
-  char cmd = Serial.read();
-  switch (cmd) {
-    case 'f': {
-      float mhz = Serial.parseFloat();
-      if (mhz >= 87.5 && mhz <= 108.0) {
-        Radio.setFrequency(mhz);
-        Serial.print("Tuned to ");
-        Serial.println(mhz, 1);
-      } else {
-        Serial.println("Frequency must be 87.5 to 108.0");
-      }
-      break;
-    }
-    case 'n':
-      Radio.nextStation();
-      Serial.println("Next station");
-      break;
-    case 's':
-      Radio.scanAll();
-      Serial.println("Scanning...");
-      break;
-    case 'v': {
-      int level = Serial.parseInt();
-      if (level >= 0 && level <= 3) {
-        Radio.setSensitivity(level);
-        Serial.print("Sensitivity ");
-        Serial.println(level);
-      } else {
-        Serial.println("Sensitivity is 0 to 3");
-      }
-      break;
-    }
-    case 't': {
-      int level = Serial.parseInt();
-      if (level >= 0 && level <= 128) {
-        Radio.setStereo(level);
-        Serial.print("Stereo ");
-        Serial.println(level);
-      } else {
-        Serial.println("Stereo is 0 to 128");
-      }
-      break;
-    }
-    case '?':
-      Serial.print("Current station: ");
-      Serial.println(Radio.getStation());
-      break;
-    default:
-      break;  // ignore newlines and unknown characters
+  bool scanning = Radio.isScanning();
+  if (wasScanning && !scanning) {
+    wasScanning = false;
+    uint32_t elapsed = millis() - scanStartMs;
+    Serial.print("[FM] Scan finished in ");
+    Serial.print(elapsed / 1000);
+    Serial.print(" s. Stations found: ");
+    Serial.println(Radio.getStation());
+    printStatus();
   }
+
+  delay(20);
 }

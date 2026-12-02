@@ -41,7 +41,10 @@ site's pinout chart say MIC, DACVSS and VCOM. Trust the datasheet ([pinout](pino
 ## Toolchain limits
 
 The compiler is Clang 4.0.1 for `pi32v2`, built with `-fno-exceptions -fno-rtti` and no full
-`libstdc++`. Avoid exceptions, RTTI and heavy STL in sketches. The flash limit is 512 KB and RAM
+`libstdc++`. Avoid exceptions, RTTI and heavy STL in sketches. Don't call `atof()` or `strtod()`:
+they link newlib code that needs `calloc`, which the SDK doesn't provide, and the build fails with
+`undefined reference to _calloc_r` (found by the CI build). `atoi`, `atol` and the `Stream` parsers
+(`Serial.parseInt()`, `Serial.parseFloat()`) are fine. The flash limit is 512 KB and RAM
 is about 136 KB; the build fails if the firmware is bigger than flash.
 
 ## Which libraries need which core version

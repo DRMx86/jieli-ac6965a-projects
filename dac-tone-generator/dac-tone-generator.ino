@@ -23,12 +23,34 @@ void printStatus() {
   Serial.println("/30");
 }
 
+// Parse a decimal number such as "440" or "261.63". atof() is avoided on purpose: it links
+// newlib's strtod, which needs calloc, and this SDK doesn't provide one (the build fails with
+// "undefined reference to _calloc_r").
+float parseDecimal(const char *s) {
+  while (*s == ' ') s++;
+  float value = 0.0f;
+  while (*s >= '0' && *s <= '9') {
+    value = value * 10.0f + (float)(*s - '0');
+    s++;
+  }
+  if (*s == '.') {
+    s++;
+    float scale = 0.1f;
+    while (*s >= '0' && *s <= '9') {
+      value += (float)(*s - '0') * scale;
+      scale *= 0.1f;
+      s++;
+    }
+  }
+  return value;
+}
+
 void handleLine(char *line) {
   char cmd = line[0];
 
   // Parse "<hz> <level>" after the command letter.
   char *rest = line + 1;
-  float hz = atof(rest);
+  float hz = parseDecimal(rest);
   while (*rest == ' ') rest++;
   while (*rest && *rest != ' ') rest++;
   int level = (*rest) ? atoi(rest) : 80;

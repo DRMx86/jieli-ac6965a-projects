@@ -51,14 +51,42 @@ void startScan() {
   wasScanning = true;
 }
 
+// Parse a frequency such as "101.2" into 10 kHz units (10120). Returns 0 if there are no digits.
+// atof() is avoided on purpose: it links newlib's strtod, which needs calloc, and this SDK
+// doesn't provide one (the build fails with "undefined reference to _calloc_r").
+uint16_t parseFreqRaw(const char *s) {
+  while (*s == ' ') s++;
+  uint32_t whole = 0;
+  bool any = false;
+  while (*s >= '0' && *s <= '9') {
+    whole = whole * 10 + (uint32_t)(*s - '0');
+    any = true;
+    if (whole > 1000) return 0;
+    s++;
+  }
+  uint32_t frac = 0;
+  if (*s == '.') {
+    s++;
+    for (int digits = 0; digits < 2; digits++) {
+      frac *= 10;
+      if (*s >= '0' && *s <= '9') {
+        frac += (uint32_t)(*s - '0');
+        any = true;
+        s++;
+      }
+    }
+  }
+  return any ? (uint16_t)(whole * 100 + frac) : 0;
+}
+
 void handleLine(char *line) {
   char cmd = line[0];
   const char *arg = line + 1;
 
   if (cmd == 'f') {
-    float mhz = atof(arg);
-    if (mhz >= 76.0f && mhz <= 108.0f) {
-      Radio.setFrequency(mhz);
+    uint16_t raw = parseFreqRaw(arg);
+    if (raw >= 7600 && raw <= 10800) {
+      Radio.setFreqRaw(raw);
       delay(80);
       printStatus();
     } else {

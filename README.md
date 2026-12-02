@@ -52,5 +52,7 @@ untested.
 
 - Only the AC6965A is supported by the core.
 - Toolchain downloads come from a personal server; the Boards Manager verifies SHA-256 checksums.
-- The newer release notes and pinout were transcribed from screenshots of the site, so they may
-  contain misreads.
+- Release notes are from the site's changelog. The pinout was checked against the
+  [AC6965A datasheet](https://www.yunthinker.net/wp-content/uploads/2024/08/AC6965A-Datasheet-V1.0.pdf);
+  the site's [pinout chart](https://arduboard.nyaahibi.web.id/jieli/pinout_ac6965a.jpg) is linked
+  from the pinout doc.

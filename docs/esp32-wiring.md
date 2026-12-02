@@ -16,7 +16,8 @@ An alternative on the JieLi side is PC4 (pin 2) for TX and PC5 (pin 1) for RX on
 
 - Don't use USBDM and USBDP (pins 3 and 4). They can act as UART1 pins, but the core uses them
   for USB upload and CDC serial.
-- Power the AC6965A from its own supply, and don't feed 5 V into VDDIO. See [pinout](pinout.md).
+- Power the AC6965A through VBAT (2.2-5.5 V) or LDO_IN (4.5-5.5 V). VDDIO (pin 18) is the chip's
+  own 3.3 V rail, so don't drive it from the ESP32. See [pinout](pinout.md).
 - Unconfirmed: whether the Arduino core exposes a hardware UART on PB6/PB7. Its `Serial` is USB
   CDC. Check the core's examples for a `Serial1` or a pin-mapping option before wiring.
 - The datasheet lists no I2S pins, so digital audio can't be streamed from the ESP32 into this

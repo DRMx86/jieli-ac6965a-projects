@@ -1,9 +1,26 @@
 # Core release notes (v3.0.0 to v3.1.0)
 
-Source: the NyaaHibi Boards Manager site, https://arduboard.nyaahibi.web.id.
-v3.0.4 to v3.1.0 are transcribed from a screenshot of the site, because the page fetched by the
-tool that wrote this file still showed v3.0.3. Exact API signatures were not visible, so check
-them against the examples shipped with each version.
+Source: the NyaaHibi Boards Manager site, https://arduboard.nyaahibi.web.id. The text below is
+from the page's own changelog, pasted by the repo owner. Exact API signatures aren't listed, so
+check them against the examples shipped with each version.
+
+## Archives on the site
+
+| File | Size |
+|---|---|
+| br25-3.0.0.tar.gz | 61.1 KB |
+| br25-3.0.1.tar.gz | 63.2 KB |
+| br25-3.0.2.tar.gz | 68.0 KB |
+| br25-3.0.3.tar.gz | 69.8 KB |
+| br25-3.0.4.tar.gz | 70.8 KB |
+| br25-3.0.5.tar.gz | 71.0 KB |
+| br25-3.0.6.tar.gz | 84.1 KB |
+| br25-3.1.0.tar.gz | 359.6 KB |
+| jieli-python-3.12.8-linux.tar.gz | 174 B (a shim, not a full Python) |
+| jieli-python-3.12.8-win64.zip | 10.6 MB |
+| jieli-sdk-1.0.0.tar.gz | 74.7 MB |
+| jieli-toolchain-linux-2.5.3.tar.gz | 234.8 MB |
+| jieli-toolchain-win-2.5.3.zip | 98.1 MB |
 
 ## v3.1.0: USB HID, BLE HID, USB Host Keyboard and BT Classic Serial (SPP)
 
@@ -34,9 +51,11 @@ them against the examples shipped with each version.
 
 ## v3.0.4: Embeddable Python bundle (zero-dependency Windows)
 
-Only the start of this entry was visible: the core bundles the official Python 3.12.8 embeddable
-package (`jieli-python`) for Windows, plus a lightweight shim for Linux, so users can compile
-without installing Python. Fill in the rest from the site.
+- Bundles the official Python 3.12.8 embeddable package (`jieli-python`) for Windows, plus a
+  lightweight shim for Linux, so users can compile and upload in one click without installing
+  Python.
+- Fixed `sys.path` in `jl_postbuild.py` so local module imports work with the embeddable
+  Python (`._pth`).
 
 ## v3.0.3: FM radio auto-start, scan progress and sensitivity
 

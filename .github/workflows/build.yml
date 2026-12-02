@@ -83,6 +83,9 @@ jobs:
             --output-dir "out/${{ matrix.sketch }}" \
             "${{ matrix.sketch }}"
 
+      - name: List build output
+        run: ls -la "out/${{ matrix.sketch }}"
+
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:

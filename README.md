@@ -55,12 +55,13 @@ arduino-cli compile --fqbn jieli:br25:ac6965a fm-radio
 
 ## Status of the code
 
-Every JieLi sketch was written from the core's own headers and examples and **syntax-checked on a
-PC with `g++ -fsyntax-only` against the real core headers** (and against each older core version to
-find the minimum). That catches wrong method names and argument types. It does **not** compile or
-link for the chip, and nothing has been run on hardware. The two ESP32 sketches were not compiled
-at all, and the GitHub Actions workflow had not been run when it was written. Please report anything
-that fails with the real toolchain.
+- **JieLi sketches:** all eight compile, link and package into a firmware image with the real
+  JieLi toolchain on GitHub Actions (the badge above shows the latest result). They were first
+  written from the core's headers and examples and syntax-checked on a PC; the real build then
+  caught a link error that check could not see (`atof`, see [core notes](docs/core-notes.md)).
+- **ESP32 sketches:** both compile with arduino-esp32 3.0.7 on CI.
+- **Not tested:** nothing has been run on hardware, so behaviour, pin choices and the serial
+  commands are unverified. Please report anything that misbehaves on a real board.
 
 ## Docs
 

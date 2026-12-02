@@ -90,8 +90,10 @@ the build folder from `compile`, so compile first on the same machine.
 ## Firmware built by GitHub Actions
 
 The [workflow](../.github/workflows/build.yml) uploads each sketch's build output as an artifact
-named `firmware-<sketch>`. Each contains a `<sketch>.ino.*.jl_isd.bin` image. The core describes
-this "Package Only" image as an offline image for an external SPI NOR programmer. I haven't tested
-that, and the AC6965A's flash is inside the package, so check that your board exposes the pins
-before trying it. The core's USB upload re-packs from the build folder, so for ordinary USB flashing
-build locally as above.
+named `firmware-<sketch>` (download them from the run's page on GitHub). Each contains one file,
+`<sketch>.ino.bin`, which is the core's packaged `jl_isd.bin` image: its size matches the "Sketch
+uses" line in the build log (for example about 120 KB for `blink-cdc`, about 330 KB for
+`bt-speaker`; the chip has 512 KB). The core describes this image as an offline image for an
+external SPI NOR programmer. I haven't tested that, and the AC6965A's flash is inside the package, so
+check that your board exposes the pins before trying it. The core's USB upload re-packs from the
+build folder, so for ordinary USB flashing build locally as above.

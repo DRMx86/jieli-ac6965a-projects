@@ -16,6 +16,7 @@ permissions:
 env:
   ARDUINO_CLI_VERSION: "1.1.1"
   JIELI_CORE_VERSION: "3.1.0"
+  JIELI_TOOLCHAIN_VERSION: "2.5.3"
   JIELI_INDEX_URL: https://arduboard.nyaahibi.web.id/jieli/package_jieli_index.json
   ESP32_CORE_VERSION: "3.0.7"
   ESP32_INDEX_URL: https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -61,7 +62,20 @@ jobs:
           arduino-cli core list
           arduino-cli board listall jieli
 
+      # JieLi's closed post-build tool (isd_download) is linked against graphics libraries that
+      # a bare runner doesn't have. The first CI run failed with "libEGL.so.1: cannot open".
+      - name: Install libraries needed by the JieLi post-build tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libglib2.0-0
+          tool="$HOME/.arduino15/packages/jieli/tools/jieli-toolchain/${JIELI_TOOLCHAIN_VERSION}/utils/isd_download"
+          echo "Libraries still missing for isd_download (empty list is good):"
+          ldd "$tool" | grep "not found" || true
+
       - name: Compile
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: |
           arduino-cli compile \
             --fqbn jieli:br25:ac6965a \
